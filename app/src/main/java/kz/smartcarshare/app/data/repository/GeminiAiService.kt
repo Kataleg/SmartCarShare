@@ -95,6 +95,7 @@ object GeminiAiService {
             2. Учитывай данные профиля пользователя, выбранные им фильтры и список Избранного, если пользователь о них спрашивает.
             3. Если пользователь просит ссылку или сайт конкретной компании (например, Sodex, Cash Auto, Nur Auto, Region Rent, QazQar), ОБЯЗАТЕЛЬНО предоставь прямую URL-ссылку на её сайт, ссылки на её авто и выведи карточки её авто.
             4. Если рекомендуешь конкретные авто, ОБЯЗАТЕЛЬНО добавь в конец ответа их ID в формате: [CAR_IDS: 2, 4, 9, 17].
+            5. Имя пользователя: ${user?.name ?: "Гость"}.
         """.trimIndent()
 
         if (model == null) {
@@ -186,19 +187,7 @@ object GeminiAiService {
             return Pair(msg, emptyList())
         }
 
-        // 3. Greeting or General AI Identity Query ("ты ии?", "ты ии", "ии?", "кто ты", "ты бот", "ты кто", "привет")
-        if (q.contains("ии") || q.contains("ai") || q.contains("привет") || q.contains("сәлем") || q.contains("кто ты") || q.contains("кимсин") || q.contains("бот") || q.contains("робот") || q.contains("помощь") || q.contains("көмек")) {
-            val msg = if (lang == Lang.KZ) {
-                "🤖 Иә, мен Smart CarShare агрегаторының ресми ЖИ (Жасанды Интеллект) ассистентімін!\n\n" +
-                "Менде Астана мен Алматыдағы барлық ${cars.size} көлік, 8 серіктес компаниялар (Cash Auto, Sodex, Nur Auto, Region Rent, QazQar т.б.), ережелер, залог, бағалар мен фильтрлер бойынша толық ақпарат бар. Не сұрағыңыз келеді?"
-            } else {
-                "🤖 Да, я — официальный ИИ-консультант агрегатора Smart CarShare!\n\n" +
-                "Я знаю абсолютно всё о нашем автопарке из ${cars.size} авто в Астане и Алматы, обо всех 8 компаниях-партнёрах, правилах аренды, залоге, тарифах и подборе машин. Спросите меня о чем угодно!"
-            }
-            return Pair(msg, cars.take(4))
-        }
-
-        // 4. Specific Company Website Requests (Sodex, CashAuto, NurAuto, RegionRent, QazQar, etc.)
+        // 3. Specific Company Website Requests (Sodex, CashAuto, NurAuto, RegionRent, QazQar, etc.)
         if (q.contains("sodex") || q.contains("содекс")) {
             val sodexCars = cars.filter { it.company.contains("Sodex", ignoreCase = true) }
             val carLinks = sodexCars.joinToString("\n") { "• ${it.name}: ${it.getCarDirectUrl()}" }
@@ -296,6 +285,20 @@ object GeminiAiService {
                 "📞 Диспетчер: +7 (701) 444-55-66"
             }
             return Pair(msg, qazqarCars)
+        }
+
+        // 4. Greeting or General AI Identity Query ("ты ии?", "ты ии", "ии?", "кто ты", "ты бот", "ты кто", "привет")
+        val words = q.split(" ", "?", "!", ",", ".").map { it.trim() }
+        val isAiIdentityQuery = words.contains("ии") || words.contains("ai") || q.contains("ты ии") || q.contains("кто ты") || q.contains("ты кто") || q.contains("ты робот") || q.contains("ты бот")
+        if (isAiIdentityQuery || q.contains("привет") || q.contains("сәлем") || q.contains("кимсин") || q.contains("помощь") || q.contains("көмек")) {
+            val msg = if (lang == Lang.KZ) {
+                "🤖 Иә, мен Smart CarShare агрегаторының ресми ЖИ (Жасанды Интеллект) ассистентімін!\n\n" +
+                "Менде Астана мен Алматыдағы барлық ${cars.size} көлік, 8 серіктес компаниялар (Cash Auto, Sodex, Nur Auto, Region Rent, QazQar т.б.), ережелер, залог, бағалар мен фильтрлер бойынша толық ақпарат бар. Не сұрағыңыз келеді?"
+            } else {
+                "🤖 Да, я — официальный ИИ-консультант агрегатора Smart CarShare!\n\n" +
+                "Я знаю абсолютно всё о нашем автопарке из ${cars.size} авто в Астане и Алматы, обо всех 8 компаниях-партнёрах, правилах аренды, залоге, тарифах и подборе машин. Спросите меня о чем угодно!"
+            }
+            return Pair(msg, cars.take(4))
         }
 
         // 5. Direct Links & Official Websites Request ("нужно ссылка", "ссылка", "сайт")

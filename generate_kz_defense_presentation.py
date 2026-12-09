@@ -289,7 +289,7 @@ def create_kz_defense_presentation(filename):
                 tf_r.word_wrap = True
 
                 p_rt = tf_r.paragraphs[0]
-                p_rt.text = "💡 Капот астында не болып жатыр?"
+                p_rt.text = "💡 Жүйенің жұмыс істеу механизмі"
                 p_rt.font.size = Pt(18)
                 p_rt.font.bold = True
                 p_rt.font.color.rgb = C_ICE
